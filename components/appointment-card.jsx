@@ -15,6 +15,8 @@ import {
   Edit,
   Loader2,
   CheckCircle,
+  FileText,
+  Download,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -34,6 +36,8 @@ import { generateVideoToken } from "@/actions/appointments";
 import useFetch from "@/hooks/use-fetch";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
+import { PrescriptionForm } from "./prescription-form";
+import { Pill } from "lucide-react";
 
 export function AppointmentCard({
   appointment,
@@ -41,6 +45,7 @@ export function AppointmentCard({
   refetchAppointments,
 }) {
   const [open, setOpen] = useState(false);
+  const [prescribeOpen, setPrescribeOpen] = useState(false);
   const [action, setAction] = useState(null); // 'cancel', 'notes', 'video', or 'complete'
   const [notes, setNotes] = useState(appointment.notes || "");
   const router = useRouter();
@@ -228,62 +233,111 @@ export function AppointmentCard({
 
   return (
     <>
-      <Card className="border-emerald-900/20 hover:border-emerald-700/30 transition-all">
+      <Card className="border-slate-200 hover:border-[#1a73e8]/30 transition-all bg-white shadow-sm overflow-hidden">
         <CardContent className="p-4">
           <div className="flex flex-col md:flex-row justify-between gap-4">
-            <div className="flex items-start gap-3">
-              <div className="bg-muted/20 rounded-full p-2 mt-1">
+            <div className="flex items-start gap-4">
+              <div className="bg-blue-50 rounded-xl p-3 text-[#1a73e8] shrink-0">
                 {otherPartyIcon}
               </div>
               <div>
-                <h3 className="font-medium text-white">
+                <h3 className="font-bold text-slate-900 text-lg">
                   {userRole === "DOCTOR"
                     ? otherParty.name
                     : `Dr. ${otherParty.name}`}
                 </h3>
                 {userRole === "DOCTOR" && (
-                  <p className="text-sm text-muted-foreground">
+                  <p className="text-sm text-slate-500">
                     {otherParty.email}
                   </p>
                 )}
                 {userRole === "PATIENT" && (
-                  <p className="text-sm text-muted-foreground">
+                  <p className="text-sm text-slate-500 font-medium text-[#1a73e8]">
                     {otherParty.specialty}
                   </p>
                 )}
-                <div className="flex items-center mt-2 text-sm text-muted-foreground">
-                  <Calendar className="h-4 w-4 mr-1" />
-                  <span>{formatDateTime(appointment.startTime)}</span>
-                </div>
-                <div className="flex items-center mt-1 text-sm text-muted-foreground">
-                  <Clock className="h-4 w-4 mr-1" />
-                  <span>
-                    {formatTime(appointment.startTime)} -{" "}
-                    {formatTime(appointment.endTime)}
-                  </span>
+                <div className="flex flex-col gap-1.5 mt-3">
+                  <div className="flex items-center text-sm text-slate-500">
+                    <Calendar className="h-4 w-4 mr-2 text-[#1a73e8]" />
+                    <span>{formatDateTime(appointment.startTime)}</span>
+                  </div>
+                  <div className="flex items-center text-sm text-slate-500">
+                    <Clock className="h-4 w-4 mr-2 text-[#1a73e8]" />
+                    <span>
+                      {formatTime(appointment.startTime)} -{" "}
+                      {formatTime(appointment.endTime)}
+                    </span>
+                  </div>
                 </div>
               </div>
             </div>
-            <div className="flex flex-col gap-2 self-end md:self-start">
+            <div className="flex flex-col gap-3 items-end">
               <Badge
                 variant="outline"
                 className={
                   appointment.status === "COMPLETED"
-                    ? "bg-emerald-900/20 border-emerald-900/30 text-emerald-400"
+                    ? "bg-blue-50 border-blue-100 text-blue-700"
                     : appointment.status === "CANCELLED"
-                    ? "bg-red-900/20 border-red-900/30 text-red-400"
-                    : "bg-amber-900/20 border-amber-900/30 text-amber-400"
+                    ? "bg-red-50 border-red-100 text-red-700"
+                    : "bg-blue-50 border-blue-100 text-[#1a73e8]"
                 }
               >
                 {appointment.status}
               </Badge>
-              <div className="flex gap-2 mt-2 flex-wrap">
+              <div className="flex gap-2 mt-2 flex-wrap justify-end">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="border-slate-200 text-slate-600 hover:bg-slate-50"
+                  onClick={() => window.open(`/receipt/${appointment.id}`, "_blank")}
+                >
+                  <Download className="h-4 w-4 mr-2" />
+                  Receipt
+                </Button>
+                {userRole === "DOCTOR" && (
+                  <Button
+                    size="sm"
+                    className="bg-[#1a73e8] hover:bg-[#1557b0] text-white shadow-sm font-bold"
+                    onClick={() => setPrescribeOpen(true)}
+                  >
+                    <Pill className="h-4 w-4 mr-2" />
+                    Prescribe
+                  </Button>
+                )}
+                {appointment.status === "COMPLETED" && (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="border-blue-200 text-[#1a73e8] hover:bg-blue-50"
+                    onClick={() => router.push(`/prescriptions/${appointment.id}`)}
+                  >
+                    <FileText className="h-4 w-4 mr-2" />
+                    Prescription
+                  </Button>
+                )}
+                {appointment.status === "SCHEDULED" && isAppointmentActive() && (
+                  <Button
+                    size="sm"
+                    onClick={handleJoinVideoCall}
+                    disabled={tokenLoading || action === "video"}
+                    className="bg-[#1a73e8] hover:bg-[#1557b0] text-white shadow-md font-bold animate-pulse"
+                  >
+                    {tokenLoading || action === "video" ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <>
+                        <Video className="h-4 w-4 mr-2" />
+                        Join Call
+                      </>
+                    )}
+                  </Button>
+                )}
                 {canMarkCompleted() && (
                   <Button
                     size="sm"
                     onClick={handleMarkCompleted}
                     disabled={completeLoading}
-                    className="bg-emerald-600 hover:bg-emerald-700"
+                    className="bg-blue-600 hover:bg-blue-700"
                   >
                     {completeLoading ? (
                       <Loader2 className="h-4 w-4 animate-spin" />
@@ -298,7 +352,7 @@ export function AppointmentCard({
                 <Button
                   size="sm"
                   variant="outline"
-                  className="border-emerald-900/30"
+                  className="border-slate-200 text-slate-600"
                   onClick={() => setOpen(true)}
                 >
                   View Details
@@ -311,266 +365,266 @@ export function AppointmentCard({
 
       {/* Appointment Details Dialog */}
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-w-2xl">
+        <DialogContent className="max-w-2xl bg-white border-slate-200">
           <DialogHeader>
-            <DialogTitle className="text-xl font-bold text-white">
+            <DialogTitle className="text-2xl font-bold text-slate-900">
               Appointment Details
             </DialogTitle>
-            <DialogDescription>
+            <DialogDescription className="text-slate-500">
               {appointment.status === "SCHEDULED"
                 ? "Manage your upcoming appointment"
                 : "View appointment information"}
             </DialogDescription>
           </DialogHeader>
 
-          <div className="space-y-4 py-4">
-            {/* Other Party Information */}
-            <div className="space-y-2">
-              <h4 className="text-sm font-medium text-muted-foreground">
-                {otherPartyLabel}
-              </h4>
-              <div className="flex items-center">
-                <div className="h-5 w-5 text-emerald-400 mr-2">
-                  {otherPartyIcon}
+          <div className="space-y-6 py-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+              {/* Left Column: Party Info & Time */}
+              <div className="space-y-6">
+                <div className="space-y-3">
+                  <h4 className="text-xs font-bold text-slate-400 uppercase tracking-widest">
+                    {otherPartyLabel}
+                  </h4>
+                  <div className="flex items-center gap-4 p-3 rounded-xl bg-slate-50 border border-slate-100">
+                    <div className="h-10 w-10 rounded-full bg-white flex items-center justify-center text-[#1a73e8] border border-slate-100 shadow-sm">
+                      {otherPartyIcon}
+                    </div>
+                    <div>
+                      <p className="text-slate-900 font-bold">
+                        {userRole === "DOCTOR"
+                          ? otherParty.name
+                          : `Dr. ${otherParty.name}`}
+                      </p>
+                      <p className="text-slate-500 text-xs">
+                        {userRole === "DOCTOR" ? otherParty.email : otherParty.specialty}
+                      </p>
+                    </div>
+                  </div>
                 </div>
-                <div>
-                  <p className="text-white font-medium">
-                    {userRole === "DOCTOR"
-                      ? otherParty.name
-                      : `Dr. ${otherParty.name}`}
-                  </p>
-                  {userRole === "DOCTOR" && (
-                    <p className="text-muted-foreground text-sm">
-                      {otherParty.email}
+
+                <div className="space-y-3">
+                  <h4 className="text-xs font-bold text-slate-400 uppercase tracking-widest">
+                    Scheduled Time
+                  </h4>
+                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-100 space-y-2">
+                    <div className="flex items-center text-sm text-slate-600 font-medium">
+                      <Calendar className="h-4 w-4 text-[#1a73e8] mr-3" />
+                      {formatDateTime(appointment.startTime)}
+                    </div>
+                    <div className="flex items-center text-sm text-slate-600 font-medium">
+                      <Clock className="h-4 w-4 text-[#1a73e8] mr-3" />
+                      {formatTime(appointment.startTime)} - {formatTime(appointment.endTime)}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Right Column: Status & Actions */}
+              <div className="space-y-6">
+                <div className="space-y-3">
+                  <h4 className="text-xs font-bold text-slate-400 uppercase tracking-widest">
+                    Status
+                  </h4>
+                  <Badge
+                    variant="outline"
+                    className={`px-4 py-1.5 rounded-full text-xs font-bold ${
+                      appointment.status === "COMPLETED"
+                        ? "bg-blue-50 border-blue-100 text-blue-700"
+                        : appointment.status === "CANCELLED"
+                        ? "bg-red-50 border-red-100 text-red-700"
+                        : "bg-blue-50 border-blue-100 text-[#1a73e8]"
+                    }`}
+                  >
+                    {appointment.status}
+                  </Badge>
+                </div>
+
+                {appointment.status === "SCHEDULED" && (
+                  <div className="space-y-3">
+                    <h4 className="text-xs font-bold text-slate-400 uppercase tracking-widest">
+                      Video Consultation
+                    </h4>
+                    <Button
+                      className="w-full bg-[#1a73e8] hover:bg-[#1557b0] text-white shadow-md font-bold h-12 rounded-xl transition-all active:scale-[0.98]"
+                      disabled={!isAppointmentActive() || action === "video" || tokenLoading}
+                      onClick={handleJoinVideoCall}
+                    >
+                      {tokenLoading || action === "video" ? (
+                        <>
+                          <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                          Preparing Call...
+                        </>
+                      ) : (
+                        <>
+                          <Video className="h-5 w-5 mr-3" />
+                          {isAppointmentActive() ? "Join Video Call" : "Available 30m before"}
+                        </>
+                      )}
+                    </Button>
+                  </div>
+                )}
+
+                {appointment.status === "COMPLETED" && (
+                  <div className="space-y-3">
+                    <h4 className="text-xs font-bold text-slate-400 uppercase tracking-widest">
+                      Medical Records
+                    </h4>
+                    <Button
+                      variant="outline"
+                      className="w-full border-[#1a73e8] text-[#1a73e8] hover:bg-blue-50 font-bold h-12 rounded-xl"
+                      onClick={() => {
+                        setOpen(false);
+                        router.push(`/prescriptions/${appointment.id}`);
+                      }}
+                    >
+                      <FileText className="h-5 w-5 mr-3" />
+                      View Prescription
+                    </Button>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Description and Notes */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 pt-4">
+              {appointment.patientDescription && (
+                <div className="space-y-3">
+                  <h4 className="text-xs font-bold text-slate-400 uppercase tracking-widest">
+                    Patient Description
+                  </h4>
+                  <div className="p-4 rounded-xl bg-slate-50 border border-slate-100 min-h-[120px]">
+                    <p className="text-slate-700 text-sm leading-relaxed whitespace-pre-line">
+                      {appointment.patientDescription}
                     </p>
-                  )}
-                  {userRole === "PATIENT" && (
-                    <p className="text-muted-foreground text-sm">
-                      {otherParty.specialty}
-                    </p>
-                  )}
+                  </div>
                 </div>
-              </div>
-            </div>
+              )}
 
-            {/* Appointment Time */}
-            <div className="space-y-2">
-              <h4 className="text-sm font-medium text-muted-foreground">
-                Scheduled Time
-              </h4>
-              <div className="flex flex-col gap-1">
-                <div className="flex items-center">
-                  <Calendar className="h-5 w-5 text-emerald-400 mr-2" />
-                  <p className="text-white">
-                    {formatDateTime(appointment.startTime)}
-                  </p>
-                </div>
-                <div className="flex items-center">
-                  <Clock className="h-5 w-5 text-emerald-400 mr-2" />
-                  <p className="text-white">
-                    {formatTime(appointment.startTime)} -{" "}
-                    {formatTime(appointment.endTime)}
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            {/* Status */}
-            <div className="space-y-2">
-              <h4 className="text-sm font-medium text-muted-foreground">
-                Status
-              </h4>
-              <Badge
-                variant="outline"
-                className={
-                  appointment.status === "COMPLETED"
-                    ? "bg-emerald-900/20 border-emerald-900/30 text-emerald-400"
-                    : appointment.status === "CANCELLED"
-                    ? "bg-red-900/20 border-red-900/30 text-red-400"
-                    : "bg-amber-900/20 border-amber-900/30 text-amber-400"
-                }
-              >
-                {appointment.status}
-              </Badge>
-            </div>
-
-            {/* Patient Description */}
-            {appointment.patientDescription && (
-              <div className="space-y-2">
-                <h4 className="text-sm font-medium text-muted-foreground">
-                  {userRole === "DOCTOR"
-                    ? "Patient Description"
-                    : "Your Description"}
-                </h4>
-                <div className="p-3 rounded-md bg-muted/20 border border-emerald-900/20">
-                  <p className="text-white whitespace-pre-line">
-                    {appointment.patientDescription}
-                  </p>
-                </div>
-              </div>
-            )}
-
-            {/* Join Video Call Button */}
-            {appointment.status === "SCHEDULED" && (
-              <div className="space-y-2">
-                <h4 className="text-sm font-medium text-muted-foreground">
-                  Video Consultation
-                </h4>
-                <Button
-                  className="w-full bg-emerald-600 hover:bg-emerald-700"
-                  disabled={
-                    !isAppointmentActive() || action === "video" || tokenLoading
-                  }
-                  onClick={handleJoinVideoCall}
-                >
-                  {tokenLoading || action === "video" ? (
-                    <>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      Preparing Video Call...
-                    </>
-                  ) : (
-                    <>
-                      <Video className="h-4 w-4 mr-2" />
-                      {isAppointmentActive()
-                        ? "Join Video Call"
-                        : "Video call will be available 30 minutes before appointment"}
-                    </>
-                  )}
-                </Button>
-              </div>
-            )}
-
-            {/* Doctor Notes (Doctor can view/edit, Patient can only view) */}
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <h4 className="text-sm font-medium text-muted-foreground">
-                  Doctor Notes
-                </h4>
-                {userRole === "DOCTOR" &&
-                  action !== "notes" &&
-                  appointment.status !== "CANCELLED" && (
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <h4 className="text-xs font-bold text-slate-400 uppercase tracking-widest">
+                    Doctor Notes
+                  </h4>
+                  {userRole === "DOCTOR" && action !== "notes" && appointment.status !== "CANCELLED" && (
                     <Button
                       variant="ghost"
                       size="sm"
                       onClick={() => setAction("notes")}
-                      className="h-7 text-emerald-400 hover:text-emerald-300 hover:bg-emerald-900/20"
+                      className="h-7 text-[#1a73e8] hover:bg-blue-50 font-bold text-[10px]"
                     >
-                      <Edit className="h-3.5 w-3.5 mr-1" />
-                      {appointment.notes ? "Edit" : "Add"}
+                      <Edit className="h-3 w-3 mr-1.5" />
+                      {appointment.notes ? "EDIT NOTES" : "ADD NOTES"}
                     </Button>
                   )}
-              </div>
+                </div>
 
-              {userRole === "DOCTOR" && action === "notes" ? (
-                <div className="space-y-3">
-                  <Textarea
-                    value={notes}
-                    onChange={(e) => setNotes(e.target.value)}
-                    placeholder="Enter your clinical notes here..."
-                    className="bg-background border-emerald-900/20 min-h-[100px]"
-                  />
-                  <div className="flex justify-end space-x-2">
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      onClick={() => {
-                        setAction(null);
-                        setNotes(appointment.notes || "");
-                      }}
-                      disabled={notesLoading}
-                      className="border-emerald-900/30"
-                    >
-                      Cancel
-                    </Button>
-                    <Button
-                      size="sm"
-                      onClick={handleSaveNotes}
-                      disabled={notesLoading}
-                      className="bg-emerald-600 hover:bg-emerald-700"
-                    >
-                      {notesLoading ? (
-                        <>
-                          <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" />
-                          Saving...
-                        </>
-                      ) : (
-                        "Save Notes"
-                      )}
-                    </Button>
+                {userRole === "DOCTOR" && action === "notes" ? (
+                  <div className="space-y-3">
+                    <Textarea
+                      value={notes}
+                      onChange={(e) => setNotes(e.target.value)}
+                      placeholder="Enter clinical notes..."
+                      className="bg-white border-slate-200 rounded-xl min-h-[120px] focus:ring-[#1a73e8]"
+                    />
+                    <div className="flex justify-end gap-2">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => {
+                          setAction(null);
+                          setNotes(appointment.notes || "");
+                        }}
+                        disabled={notesLoading}
+                      >
+                        Cancel
+                      </Button>
+                      <Button
+                        size="sm"
+                        onClick={handleSaveNotes}
+                        disabled={notesLoading}
+                        className="bg-[#1a73e8] text-white rounded-lg"
+                      >
+                        {notesLoading ? "Saving..." : "Save"}
+                      </Button>
+                    </div>
                   </div>
-                </div>
-              ) : (
-                <div className="p-3 rounded-md bg-muted/20 border border-emerald-900/20 min-h-[80px]">
-                  {appointment.notes ? (
-                    <p className="text-white whitespace-pre-line">
-                      {appointment.notes}
-                    </p>
-                  ) : (
-                    <p className="text-muted-foreground italic">
-                      No notes added yet
-                    </p>
-                  )}
-                </div>
-              )}
+                ) : (
+                  <div className="p-4 rounded-xl bg-slate-50 border border-slate-100 min-h-[120px]">
+                    {appointment.notes ? (
+                      <p className="text-slate-700 text-sm leading-relaxed whitespace-pre-line">
+                        {appointment.notes}
+                      </p>
+                    ) : (
+                      <p className="text-slate-400 italic text-sm">No notes provided.</p>
+                    )}
+                  </div>
+                )}
+              </div>
             </div>
+            {/* Prescription Section */}
+            {appointment.prescriptions?.[0]?.medicines && (
+              <div className="space-y-4 pt-4 border-t border-slate-100">
+                <h4 className="text-xs font-bold text-slate-400 uppercase tracking-widest flex items-center gap-2">
+                  <Pill className="h-3 w-3 text-[#1a73e8]" />
+                  Prescribed Medicines
+                </h4>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  {appointment.prescriptions[0].medicines.map((med, i) => (
+                    <div key={i} className="p-4 rounded-xl bg-blue-50/50 border border-blue-100 flex items-start gap-3">
+                      <div className="h-8 w-8 rounded-lg bg-white flex items-center justify-center text-blue-600 shadow-sm border border-blue-50">
+                        <Pill className="h-4 w-4" />
+                      </div>
+                      <div className="flex-1">
+                        <div className="flex justify-between">
+                          <p className="font-bold text-slate-900 text-sm">{med.name}</p>
+                          <Badge variant="outline" className="text-[10px] bg-white border-blue-200 text-blue-600 px-2 py-0 h-5">
+                            {med.dosage}
+                          </Badge>
+                        </div>
+                        <div className="mt-1 flex flex-col gap-1">
+                          <p className="text-[11px] text-slate-500 font-medium">Duration: {med.duration}</p>
+                          <p className="text-[11px] text-slate-600 italic">"{med.instructions}"</p>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
 
-          <DialogFooter className="flex flex-col-reverse sm:flex-row sm:justify-between sm:space-x-2">
-            <div className="flex gap-2">
-              {/* Mark as Complete Button - Only for doctors */}
-              {canMarkCompleted() && (
-                <Button
-                  onClick={handleMarkCompleted}
-                  disabled={completeLoading}
-                  className="bg-emerald-600 hover:bg-emerald-700"
-                >
-                  {completeLoading ? (
-                    <>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      Completing...
-                    </>
-                  ) : (
-                    <>
-                      <CheckCircle className="mr-2 h-4 w-4" />
-                      Mark Complete
-                    </>
-                  )}
-                </Button>
-              )}
-
-              {/* Cancel Button - For scheduled appointments */}
+          <DialogFooter className="border-t border-slate-100 pt-6 flex sm:justify-between items-center">
+            <div className="flex gap-3">
               {appointment.status === "SCHEDULED" && (
                 <Button
                   variant="outline"
                   onClick={handleCancelAppointment}
                   disabled={cancelLoading}
-                  className="border-red-900/30 text-red-400 hover:bg-red-900/10 mt-3 sm:mt-0"
+                  className="border-red-100 text-red-600 hover:bg-red-50 hover:border-red-200 rounded-xl font-bold"
                 >
-                  {cancelLoading ? (
-                    <>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      Cancelling...
-                    </>
-                  ) : (
-                    <>
-                      <X className="h-4 w-4 mr-1" />
-                      Cancel Appointment
-                    </>
-                  )}
+                  {cancelLoading ? "Cancelling..." : "Cancel Appointment"}
                 </Button>
               )}
             </div>
-
             <Button
               onClick={() => setOpen(false)}
-              className="bg-emerald-600 hover:bg-emerald-700"
+              className="bg-slate-900 text-white hover:bg-slate-800 px-8 rounded-xl font-bold"
             >
               Close
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <PrescriptionForm 
+        appointmentId={appointment.id} 
+        open={prescribeOpen} 
+        setOpen={setPrescribeOpen}
+        onComplete={() => {
+          if (refetchAppointments) refetchAppointments();
+          else router.refresh();
+        }}
+      />
     </>
   );
 }

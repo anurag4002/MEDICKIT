@@ -6,15 +6,18 @@ import {
   getPendingDoctors,
   getVerifiedDoctors,
   getPendingPayouts,
+  getAllPatients,
 } from "@/actions/admin";
+import { PatientsList } from "./components/patients-list";
 
 export default async function AdminPage() {
   // Fetch all data in parallel
-  const [pendingDoctorsData, verifiedDoctorsData, pendingPayoutsData] =
+  const [pendingDoctorsData, verifiedDoctorsData, pendingPayoutsData, patientsData] =
     await Promise.all([
       getPendingDoctors(),
       getVerifiedDoctors(),
       getPendingPayouts(),
+      getAllPatients(),
     ]);
 
   return (
@@ -29,6 +32,10 @@ export default async function AdminPage() {
 
       <TabsContent value="payouts" className="border-none p-0">
         <PendingPayouts payouts={pendingPayoutsData.payouts || []} />
+      </TabsContent>
+
+      <TabsContent value="patients" className="border-none p-0">
+        <PatientsList patients={patientsData.patients || []} />
       </TabsContent>
     </>
   );

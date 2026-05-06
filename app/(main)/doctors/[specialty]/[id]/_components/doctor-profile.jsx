@@ -2,7 +2,6 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
 import { useRouter } from "next/navigation";
 import {
   User,
@@ -60,49 +59,48 @@ export function DoctorProfile({ doctor, availableDays }) {
   };
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-      {/* Left column - Doctor Photo and Quick Info (fixed on scroll) */}
-      <div className="md:col-span-1">
-        <div className="md:sticky md:top-24">
-          <Card className="border-emerald-900/20">
-            <CardContent className="pt-6">
+    <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      {/* Left column - Doctor Photo and Quick Info */}
+      <div className="lg:col-span-1">
+        <div className="lg:sticky lg:top-24">
+          <Card className="border-slate-100 shadow-sm rounded-2xl overflow-hidden bg-white">
+            <CardContent className="pt-10 pb-8 px-6">
               <div className="flex flex-col items-center text-center">
-                <div className="relative w-32 h-32 rounded-full overflow-hidden mb-4 bg-emerald-900/20">
+                <div className="relative w-32 h-32 rounded-3xl overflow-hidden mb-6 bg-slate-50 border border-slate-100 shadow-inner">
                   {doctor.imageUrl ? (
-                    <Image
+                    <img
                       src={doctor.imageUrl}
                       alt={doctor.name}
-                      fill
-                      className="object-cover"
+                      className="w-full h-full object-cover"
                     />
                   ) : (
                     <div className="w-full h-full flex items-center justify-center">
-                      <User className="h-16 w-16 text-emerald-400" />
+                      <User className="h-14 w-14 text-slate-300" />
                     </div>
                   )}
                 </div>
 
-                <h2 className="text-xl font-bold text-white mb-1">
-                  Dr. {doctor.name}
+                <h2 className="text-2xl font-semibold text-slate-900 mb-2 tracking-tight">
+                  Dr. {doctor.name.replace("Dr. ", "")}
                 </h2>
 
                 <Badge
                   variant="outline"
-                  className="bg-emerald-900/20 border-emerald-900/30 text-emerald-400 mb-4"
+                  className="bg-blue-50 border-blue-100 text-blue-700 px-4 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest mb-6"
                 >
                   {doctor.specialty}
                 </Badge>
 
-                <div className="flex items-center justify-center mb-2">
-                  <Medal className="h-4 w-4 text-emerald-400 mr-2" />
-                  <span className="text-muted-foreground">
-                    {doctor.experience} years experience
+                <div className="flex items-center justify-center gap-2 mb-8 py-3 px-4 bg-slate-50 rounded-xl border border-slate-100 w-full">
+                  <Medal className="h-4 w-4 text-blue-600" />
+                  <span className="text-slate-600 text-sm font-medium">
+                    {doctor.experience} Years Experience
                   </span>
                 </div>
 
                 <Button
                   onClick={toggleBooking}
-                  className="w-full bg-emerald-600 hover:bg-emerald-700 mt-4"
+                  className="w-full bg-blue-600 hover:bg-blue-700 text-white h-12 rounded-xl font-semibold shadow-sm transition-all"
                 >
                   {showBooking ? (
                     <>
@@ -123,48 +121,48 @@ export function DoctorProfile({ doctor, availableDays }) {
       </div>
 
       {/* Right column - Doctor Details and Booking Section */}
-      <div className="md:col-span-2 space-y-6">
-        <Card className="border-emerald-900/20">
-          <CardHeader>
-            <CardTitle className="text-xl font-bold text-white">
-              About Dr. {doctor.name}
+      <div className="lg:col-span-2 space-y-8">
+        <Card className="border-slate-100 shadow-sm rounded-2xl bg-white overflow-hidden">
+          <CardHeader className="p-8 pb-4">
+            <CardTitle className="text-xl font-semibold text-slate-900 tracking-tight">
+              About the Specialist
             </CardTitle>
-            <CardDescription>
-              Professional background and expertise
+            <CardDescription className="text-slate-500 font-normal">
+              Professional background and areas of expertise
             </CardDescription>
           </CardHeader>
-          <CardContent className="space-y-6">
+          <CardContent className="p-8 pt-4 space-y-8">
             <div className="space-y-4">
               <div className="flex items-center gap-2">
-                <FileText className="h-5 w-5 text-emerald-400" />
-                <h3 className="text-white font-medium">Description</h3>
+                <FileText className="h-5 w-5 text-blue-600" />
+                <h3 className="text-slate-900 font-semibold tracking-tight">Clinical Profile</h3>
               </div>
-              <p className="text-muted-foreground whitespace-pre-line">
-                {doctor.description}
+              <p className="text-slate-600 text-sm leading-relaxed whitespace-pre-line font-normal">
+                {doctor.description || "Top-rated specialist dedicated to providing exceptional patient care through personalized video consultations."}
               </p>
             </div>
 
-            <Separator className="bg-emerald-900/20" />
+            <Separator className="bg-slate-100" />
 
             <div className="space-y-4">
               <div className="flex items-center gap-2">
-                <Clock className="h-5 w-5 text-emerald-400" />
-                <h3 className="text-white font-medium">Availability</h3>
+                <Clock className="h-5 w-5 text-blue-600" />
+                <h3 className="text-slate-900 font-semibold tracking-tight">Current Availability</h3>
               </div>
               {totalSlots > 0 ? (
-                <div className="flex items-center">
-                  <Calendar className="h-5 w-5 text-emerald-400 mr-2" />
-                  <p className="text-muted-foreground">
-                    {totalSlots} time slots available for booking over the next
-                    4 days
+                <div className="flex items-start gap-3 p-4 bg-blue-50/50 rounded-xl border border-blue-100">
+                  <Calendar className="h-5 w-5 text-blue-600 mt-0.5" />
+                  <p className="text-blue-800 text-sm font-medium leading-relaxed">
+                    {totalSlots} consultation slots available for booking over the next
+                    4 business days.
                   </p>
                 </div>
               ) : (
-                <Alert>
-                  <AlertCircle className="h-4 w-4" />
-                  <AlertDescription>
+                <Alert className="bg-slate-50 border-slate-200">
+                  <AlertCircle className="h-4 w-4 text-slate-400" />
+                  <AlertDescription className="text-slate-600 text-sm">
                     No available slots for the next 4 days. Please check back
-                    later.
+                    later for updated availability.
                   </AlertDescription>
                 </Alert>
               )}
@@ -172,22 +170,21 @@ export function DoctorProfile({ doctor, availableDays }) {
           </CardContent>
         </Card>
 
-        {/* Booking Section - Conditionally rendered */}
+        {/* Booking Section */}
         {showBooking && (
-          <div id="booking-section">
-            <Card className="border-emerald-900/20">
-              <CardHeader>
-                <CardTitle className="text-xl font-bold text-white">
-                  Book an Appointment
+          <div id="booking-section" className="animate-in fade-in slide-in-from-top-4 duration-300">
+            <Card className="border-blue-200 shadow-lg shadow-blue-600/5 rounded-2xl bg-white overflow-hidden border-2">
+              <CardHeader className="p-8 pb-4 bg-blue-50/30">
+                <CardTitle className="text-xl font-semibold text-slate-900 tracking-tight">
+                  Secure Your Consultation
                 </CardTitle>
-                <CardDescription>
-                  Select a time slot and provide details for your consultation
+                <CardDescription className="text-slate-600 font-normal">
+                  Select a convenient time slot and tell us about your health concerns
                 </CardDescription>
               </CardHeader>
-              <CardContent className="space-y-6">
+              <CardContent className="p-8 pt-8 space-y-8">
                 {totalSlots > 0 ? (
                   <>
-                    {/* Slot selection step */}
                     {!selectedSlot && (
                       <SlotPicker
                         days={availableDays}
@@ -195,7 +192,6 @@ export function DoctorProfile({ doctor, availableDays }) {
                       />
                     )}
 
-                    {/* Appointment form step */}
                     {selectedSlot && (
                       <AppointmentForm
                         doctorId={doctor.id}
@@ -206,15 +202,14 @@ export function DoctorProfile({ doctor, availableDays }) {
                     )}
                   </>
                 ) : (
-                  <div className="text-center py-6">
-                    <Calendar className="h-12 w-12 mx-auto text-muted-foreground mb-3" />
-                    <h3 className="text-xl font-medium text-white mb-2">
-                      No available slots
+                  <div className="text-center py-12 bg-slate-50 rounded-xl border border-dashed border-slate-200">
+                    <Calendar className="h-12 w-12 mx-auto text-slate-300 mb-4" />
+                    <h3 className="text-lg font-semibold text-slate-900 mb-2">
+                      No Slots Available
                     </h3>
-                    <p className="text-muted-foreground">
-                      This doctor doesn&apos;t have any available appointment
-                      slots for the next 4 days. Please check back later or try
-                      another doctor.
+                    <p className="text-slate-500 text-sm max-w-sm mx-auto">
+                      This specialist doesn&apos;t have any available slots for the next 4 days. 
+                      Please check back later or explore other specialists.
                     </p>
                   </div>
                 )}

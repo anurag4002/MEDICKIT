@@ -24,10 +24,10 @@ export default async function PatientAppointmentsPage() {
         backLabel="Find Doctors"
       />
 
-      <Card className="border-emerald-900/20">
+      <Card className="border-slate-200">
         <CardHeader>
-          <CardTitle className="text-xl font-bold text-white flex items-center">
-            <Calendar className="h-5 w-5 mr-2 text-emerald-400" />
+          <CardTitle className="text-xl font-bold text-slate-900 flex items-center">
+            <Calendar className="h-5 w-5 mr-2 text-[#1a73e8]" />
             Your Scheduled Appointments
           </CardTitle>
         </CardHeader>
@@ -49,7 +49,7 @@ export default async function PatientAppointmentsPage() {
           ) : (
             <div className="text-center py-8">
               <Calendar className="h-12 w-12 mx-auto text-muted-foreground mb-3" />
-              <h3 className="text-xl font-medium text-white mb-2">
+              <h3 className="text-xl font-medium text-slate-900 mb-2">
                 No appointments scheduled
               </h3>
               <p className="text-muted-foreground">

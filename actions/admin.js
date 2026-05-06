@@ -261,3 +261,56 @@ export async function approvePayout(formData) {
     throw new Error(`Failed to approve payout: ${error.message}`);
   }
 }
+
+/**
+ * Gets all patients in the system
+ */
+export async function getAllPatients() {
+  const isAdmin = await verifyAdmin();
+  if (!isAdmin) throw new Error("Unauthorized");
+
+  try {
+    const patients = await db.user.findMany({
+      where: {
+        role: "PATIENT",
+      },
+      orderBy: {
+        createdAt: "desc",
+      },
+    });
+
+    return { patients };
+  } catch (error) {
+    console.error("Failed to fetch patients:", error);
+    throw new Error("Failed to fetch patients");
+  }
+}
+
+/**
+ * Gets all appointments in the system
+ */
+export async function getAllAppointments() {
+  const isAdmin = await verifyAdmin();
+  if (!isAdmin) throw new Error("Unauthorized");
+
+  try {
+    const appointments = await db.appointment.findMany({
+      include: {
+        doctor: {
+          select: { name: true, specialty: true }
+        },
+        patient: {
+          select: { name: true, email: true }
+        }
+      },
+      orderBy: {
+        startTime: "desc",
+      },
+    });
+
+    return { appointments };
+  } catch (error) {
+    console.error("Failed to fetch appointments:", error);
+    throw new Error("Failed to fetch appointments");
+  }
+}

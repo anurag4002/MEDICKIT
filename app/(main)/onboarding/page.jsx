@@ -90,22 +90,21 @@ export default function OnboardingPage() {
     return (
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <Card
-          className="border-emerald-900/20 hover:border-emerald-700/40 cursor-pointer transition-all"
+          className="border-slate-100 hover:border-blue-200 cursor-pointer transition-all hover:shadow-lg rounded-[24px]"
           onClick={() => !loading && handlePatientSelection()}
         >
-          <CardContent className="pt-6 pb-6 flex flex-col items-center text-center">
-            <div className="p-4 bg-emerald-900/20 rounded-full mb-4">
-              <User className="h-8 w-8 text-emerald-400" />
+          <CardContent className="pt-10 pb-10 flex flex-col items-center text-center">
+            <div className="p-5 bg-blue-50 rounded-2xl mb-6">
+              <User className="h-10 w-10 text-[#1a73e8]" />
             </div>
-            <CardTitle className="text-xl font-semibold text-white mb-2">
+            <CardTitle className="text-2xl font-bold text-slate-900 mb-3">
               Join as a Patient
             </CardTitle>
-            <CardDescription className="mb-4">
-              Book appointments, consult with doctors, and manage your
-              healthcare journey
+            <CardDescription className="mb-6 text-slate-500 text-sm max-w-[200px]">
+              Book appointments, consult with doctors, and manage your health.
             </CardDescription>
             <Button
-              className="w-full mt-2 bg-emerald-600 hover:bg-emerald-700"
+              className="w-full bg-[#1a73e8] hover:bg-[#1557b0] text-white py-6 rounded-xl font-bold"
               disabled={loading}
             >
               {loading ? (
@@ -121,22 +120,21 @@ export default function OnboardingPage() {
         </Card>
 
         <Card
-          className="border-emerald-900/20 hover:border-emerald-700/40 cursor-pointer transition-all"
+          className="border-slate-100 hover:border-blue-200 cursor-pointer transition-all hover:shadow-lg rounded-[24px]"
           onClick={() => !loading && setStep("doctor-form")}
         >
-          <CardContent className="pt-6 pb-6 flex flex-col items-center text-center">
-            <div className="p-4 bg-emerald-900/20 rounded-full mb-4">
-              <Stethoscope className="h-8 w-8 text-emerald-400" />
+          <CardContent className="pt-10 pb-10 flex flex-col items-center text-center">
+            <div className="p-5 bg-blue-50 rounded-2xl mb-6">
+              <Stethoscope className="h-10 w-10 text-[#1a73e8]" />
             </div>
-            <CardTitle className="text-xl font-semibold text-white mb-2">
+            <CardTitle className="text-2xl font-bold text-slate-900 mb-3">
               Join as a Doctor
             </CardTitle>
-            <CardDescription className="mb-4">
-              Create your professional profile, set your availability, and
-              provide consultations
+            <CardDescription className="mb-6 text-slate-500 text-sm max-w-[200px]">
+              Set your availability, and provide video consultations.
             </CardDescription>
             <Button
-              className="w-full mt-2 bg-emerald-600 hover:bg-emerald-700"
+              className="w-full bg-[#1a73e8] hover:bg-[#1557b0] text-white py-6 rounded-xl font-bold"
               disabled={loading}
             >
               Continue as Doctor
@@ -150,25 +148,25 @@ export default function OnboardingPage() {
   // Doctor registration form
   if (step === "doctor-form") {
     return (
-      <Card className="border-emerald-900/20">
-        <CardContent className="pt-6">
-          <div className="mb-6">
-            <CardTitle className="text-2xl font-bold text-white mb-2">
+      <Card className="border-slate-200 shadow-xl rounded-[32px] overflow-hidden">
+        <CardContent className="p-10">
+          <div className="mb-8">
+            <CardTitle className="text-3xl font-black text-slate-900 mb-2">
               Complete Your Doctor Profile
             </CardTitle>
-            <CardDescription>
-              Please provide your professional details for verification
+            <CardDescription className="text-slate-500 font-medium">
+              Please provide your professional details for verification to join MEDICKIT
             </CardDescription>
           </div>
 
-          <form onSubmit={handleSubmit(onDoctorSubmit)} className="space-y-6">
-            <div className="space-y-2">
-              <Label htmlFor="specialty">Medical Specialty</Label>
+          <form onSubmit={handleSubmit(onDoctorSubmit)} className="space-y-8">
+            <div className="space-y-3">
+              <Label htmlFor="specialty" className="font-bold text-slate-700">Medical Specialty</Label>
               <Select
                 value={specialtyValue}
                 onValueChange={(value) => setValue("specialty", value)}
               >
-                <SelectTrigger id="specialty">
+                <SelectTrigger id="specialty" className="h-12 rounded-xl border-slate-200">
                   <SelectValue placeholder="Select your specialty" />
                 </SelectTrigger>
                 <SelectContent>
@@ -178,7 +176,7 @@ export default function OnboardingPage() {
                       value={spec.name}
                       className="flex items-center gap-2"
                     >
-                      <span className="text-emerald-400">{spec.icon}</span>
+                      <span className="text-[#1a73e8]">{spec.icon}</span>
                       {spec.name}
                     </SelectItem>
                   ))}
@@ -191,12 +189,13 @@ export default function OnboardingPage() {
               )}
             </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="experience">Years of Experience</Label>
+            <div className="space-y-3">
+              <Label htmlFor="experience" className="font-bold text-slate-700">Years of Experience</Label>
               <Input
                 id="experience"
                 type="number"
                 placeholder="e.g. 5"
+                className="h-12 rounded-xl border-slate-200"
                 {...register("experience", { valueAsNumber: true })}
               />
               {errors.experience && (
@@ -206,12 +205,13 @@ export default function OnboardingPage() {
               )}
             </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="credentialUrl">Link to Credential Document</Label>
+            <div className="space-y-3">
+              <Label htmlFor="credentialUrl" className="font-bold text-slate-700">Link to Credential Document</Label>
               <Input
                 id="credentialUrl"
                 type="url"
                 placeholder="https://example.com/my-medical-degree.pdf"
+                className="h-12 rounded-xl border-slate-200"
                 {...register("credentialUrl")}
               />
               {errors.credentialUrl && (
@@ -219,17 +219,18 @@ export default function OnboardingPage() {
                   {errors.credentialUrl.message}
                 </p>
               )}
-              <p className="text-sm text-muted-foreground">
+              <p className="text-xs text-slate-400">
                 Please provide a link to your medical degree or certification
               </p>
             </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="description">Description of Your Services</Label>
+            <div className="space-y-3">
+              <Label htmlFor="description" className="font-bold text-slate-700">Description of Your Services</Label>
               <Textarea
                 id="description"
                 placeholder="Describe your expertise, services, and approach to patient care..."
                 rows="4"
+                className="rounded-xl border-slate-200"
                 {...register("description")}
               />
               {errors.description && (
@@ -239,19 +240,19 @@ export default function OnboardingPage() {
               )}
             </div>
 
-            <div className="pt-2 flex items-center justify-between">
+            <div className="pt-4 flex items-center justify-between gap-4">
               <Button
                 type="button"
                 variant="outline"
                 onClick={() => setStep("choose-role")}
-                className="border-emerald-900/30"
+                className="flex-1 h-12 rounded-xl border-slate-200 text-slate-600 font-bold"
                 disabled={loading}
               >
                 Back
               </Button>
               <Button
                 type="submit"
-                className="bg-emerald-600 hover:bg-emerald-700"
+                className="flex-1 h-12 bg-[#1a73e8] hover:bg-[#1557b0] text-white rounded-xl font-bold shadow-lg"
                 disabled={loading}
               >
                 {loading ? (

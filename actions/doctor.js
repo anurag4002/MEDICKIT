@@ -147,11 +147,12 @@ export async function getDoctorAppointments() {
       where: {
         doctorId: doctor.id,
         status: {
-          in: ["SCHEDULED"],
+          not: "CANCELLED",
         },
       },
       include: {
         patient: true,
+        prescriptions: true,
       },
       orderBy: {
         startTime: "asc",

@@ -65,47 +65,46 @@ export function PendingDoctors({ doctors }) {
 
   return (
     <div>
-      <Card className="bg-muted/20 border-emerald-900/20">
-        <CardHeader>
-          <CardTitle className="text-xl font-bold text-white">
-            Pending Doctor Verifications
+      <Card className="bg-white border-slate-200 shadow-sm">
+        <CardHeader className="border-b border-slate-50">
+          <CardTitle className="text-xl font-black text-slate-900 uppercase tracking-tight">
+            Verification Queue
           </CardTitle>
-          <CardDescription>
-            Review and approve doctor applications
+          <CardDescription className="font-medium text-slate-400">
+            Reviewing pending medical practitioner applications
           </CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="pt-6">
           {doctors.length === 0 ? (
-            <div className="text-center py-8 text-muted-foreground">
-              No pending verification requests at this time.
+            <div className="text-center py-12 text-slate-400 font-bold uppercase tracking-widest text-xs">
+              All applications have been processed.
             </div>
           ) : (
-            <div className="space-y-4">
+            <div className="space-y-3">
               {doctors.map((doctor) => (
                 <Card
                   key={doctor.id}
-                  className="bg-background border-emerald-900/20 hover:border-emerald-700/30 transition-all"
+                  className="bg-white border-slate-100 hover:border-blue-200 hover:shadow-md transition-all group"
                 >
                   <CardContent className="p-4">
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                      <div className="flex items-center gap-3">
-                        <div className="bg-muted/20 rounded-full p-2">
-                          <User className="h-5 w-5 text-emerald-400" />
+                      <div className="flex items-center gap-4">
+                        <div className="bg-slate-50 border border-slate-100 rounded-xl p-2.5 transition-colors group-hover:bg-blue-50 group-hover:border-blue-100">
+                          <User className="h-5 w-5 text-slate-400 group-hover:text-[#1a73e8]" />
                         </div>
                         <div>
-                          <h3 className="font-medium text-white">
+                          <h3 className="font-black text-slate-900 uppercase tracking-tight leading-tight">
                             {doctor.name}
                           </h3>
-                          <p className="text-sm text-muted-foreground">
-                            {doctor.specialty} • {doctor.experience} years
-                            experience
+                          <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mt-0.5">
+                            {doctor.specialty} • {doctor.experience}Y EXPERIENCE
                           </p>
                         </div>
                       </div>
-                      <div className="flex items-center gap-2 self-end md:self-auto">
+                      <div className="flex items-center gap-3">
                         <Badge
                           variant="outline"
-                          className="bg-amber-900/20 border-amber-900/30 text-amber-400"
+                          className="bg-amber-50 border-amber-100 text-amber-600 font-black text-[10px] px-2.5 py-0.5 uppercase tracking-widest"
                         >
                           Pending
                         </Badge>
@@ -113,9 +112,9 @@ export function PendingDoctors({ doctors }) {
                           variant="outline"
                           size="sm"
                           onClick={() => handleViewDetails(doctor)}
-                          className="border-emerald-900/30 hover:bg-muted/80"
+                          className="border-slate-200 text-slate-600 font-bold text-xs hover:bg-[#1a73e8] hover:text-white hover:border-[#1a73e8] transition-all"
                         >
-                          View Details
+                          Review Application
                         </Button>
                       </div>
                     </div>
@@ -132,7 +131,7 @@ export function PendingDoctors({ doctors }) {
         <Dialog open={!!selectedDoctor} onOpenChange={handleCloseDialog}>
           <DialogContent className="max-w-3xl">
             <DialogHeader>
-              <DialogTitle className="text-xl font-bold text-white">
+              <DialogTitle className="text-xl font-bold text-slate-900">
                 Doctor Verification Details
               </DialogTitle>
               <DialogDescription>
@@ -145,89 +144,93 @@ export function PendingDoctors({ doctors }) {
               {/* Basic Info */}
               <div className="flex flex-col md:flex-row gap-6">
                 <div className="space-y-1 flex-1">
-                  <h4 className="text-sm font-medium text-muted-foreground">
+                  <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
                     Full Name
                   </h4>
-                  <p className="text-base font-medium text-white">
+                  <p className="text-base font-black text-slate-900 uppercase">
                     {selectedDoctor.name}
                   </p>
                 </div>
                 <div className="space-y-1 flex-1">
-                  <h4 className="text-sm font-medium text-muted-foreground">
-                    Email
+                  <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                    Email Address
                   </h4>
-                  <p className="text-base font-medium text-white">
+                  <p className="text-sm font-bold text-slate-600">
                     {selectedDoctor.email}
                   </p>
                 </div>
                 <div className="space-y-1 flex-1">
-                  <h4 className="text-sm font-medium text-muted-foreground">
-                    Application Date
+                  <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                    Applied On
                   </h4>
-                  <p className="text-base font-medium text-white">
+                  <p className="text-sm font-bold text-slate-600">
                     {format(new Date(selectedDoctor.createdAt), "PPP")}
                   </p>
                 </div>
               </div>
 
-              <Separator className="bg-emerald-900/20" />
+              <Separator className="bg-slate-100" />
 
               {/* Professional Details */}
               <div className="space-y-4">
                 <div className="flex items-center gap-2">
-                  <Medal className="h-5 w-5 text-emerald-400" />
-                  <h3 className="text-white font-medium">
-                    Professional Information
+                  <div className="bg-blue-50 p-1.5 rounded-lg border border-blue-100">
+                    <Medal className="h-4 w-4 text-[#1a73e8]" />
+                  </div>
+                  <h3 className="text-slate-900 font-black uppercase text-xs tracking-widest">
+                    Professional Background
                   </h3>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-y-4 gap-x-6">
                   <div className="space-y-1">
-                    <h4 className="text-sm font-medium text-muted-foreground">
-                      Specialty
+                    <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                      Medical Specialty
                     </h4>
-                    <p className="text-white">{selectedDoctor.specialty}</p>
+                    <p className="text-sm font-bold text-slate-600 uppercase">{selectedDoctor.specialty}</p>
                   </div>
 
                   <div className="space-y-1">
-                    <h4 className="text-sm font-medium text-muted-foreground">
-                      Years of Experience
+                    <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                      Experience
                     </h4>
-                    <p className="text-white">
-                      {selectedDoctor.experience} years
+                    <p className="text-sm font-bold text-slate-600 uppercase">
+                      {selectedDoctor.experience} years practice
                     </p>
                   </div>
 
                   <div className="space-y-1 col-span-2">
-                    <h4 className="text-sm font-medium text-muted-foreground">
-                      Credentials
+                    <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                      Verified Credentials
                     </h4>
                     <div className="flex items-center">
                       <a
                         href={selectedDoctor.credentialUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-emerald-400 hover:text-emerald-300 flex items-center"
+                        className="text-[#1a73e8] font-bold text-sm hover:underline flex items-center gap-1.5"
                       >
-                        View Credentials
-                        <ExternalLink className="h-4 w-4 ml-1" />
+                        Review Digital Document
+                        <ExternalLink className="h-3.5 w-3.5" />
                       </a>
                     </div>
                   </div>
                 </div>
               </div>
 
-              <Separator className="bg-emerald-900/20" />
+              <Separator className="bg-slate-100" />
 
               {/* Description */}
               <div className="space-y-2">
                 <div className="flex items-center gap-2">
-                  <FileText className="h-5 w-5 text-emerald-400" />
-                  <h3 className="text-white font-medium">
+                  <div className="bg-slate-50 p-1.5 rounded-lg border border-slate-100">
+                    <FileText className="h-4 w-4 text-slate-400" />
+                  </div>
+                  <h3 className="text-slate-900 font-black uppercase text-xs tracking-widest">
                     Service Description
                   </h3>
                 </div>
-                <p className="text-muted-foreground whitespace-pre-line">
+                <p className="text-sm font-medium text-slate-500 leading-relaxed whitespace-pre-line bg-slate-50 p-4 rounded-xl border border-slate-100">
                   {selectedDoctor.description}
                 </p>
               </div>
@@ -252,7 +255,7 @@ export function PendingDoctors({ doctors }) {
                   handleUpdateStatus(selectedDoctor.id, "VERIFIED")
                 }
                 disabled={loading}
-                className="bg-emerald-600 hover:bg-emerald-700"
+                className="bg-blue-600 hover:bg-blue-700"
               >
                 <Check className="mr-2 h-4 w-4" />
                 Approve

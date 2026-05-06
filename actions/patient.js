@@ -39,6 +39,7 @@ export async function getPatientAppointments() {
             imageUrl: true,
           },
         },
+        prescriptions: true,
       },
       orderBy: {
         startTime: "asc",

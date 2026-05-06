@@ -42,66 +42,65 @@ export function AppointmentForm({ doctorId, slot, onBack, onComplete }) {
   }, [data]);
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
-      <div className="bg-muted/20 p-4 rounded-lg border border-emerald-900/20 space-y-3">
-        <div className="flex items-center">
-          <Calendar className="h-5 w-5 text-emerald-400 mr-2" />
-          <span className="text-white font-medium">
+    <form onSubmit={handleSubmit} className="space-y-8 animate-in fade-in slide-in-from-right-4 duration-300">
+      <div className="bg-slate-50 p-6 rounded-2xl border border-slate-100 space-y-4">
+        <div className="flex items-center text-slate-700">
+          <Calendar className="h-5 w-5 text-blue-600 mr-3" />
+          <span className="font-semibold tracking-tight">
             {format(new Date(slot.startTime), "EEEE, MMMM d, yyyy")}
           </span>
         </div>
-        <div className="flex items-center">
-          <Clock className="h-5 w-5 text-emerald-400 mr-2" />
-          <span className="text-white">{slot.formatted}</span>
+        <div className="flex items-center text-slate-600">
+          <Clock className="h-5 w-5 text-blue-600 mr-3" />
+          <span className="text-sm font-medium">{slot.formatted}</span>
         </div>
-        <div className="flex items-center">
-          <CreditCard className="h-5 w-5 text-emerald-400 mr-2" />
-          <span className="text-muted-foreground">
-            Cost: <span className="text-white font-medium">2 credits</span>
+        <div className="flex items-center text-slate-600">
+          <CreditCard className="h-5 w-5 text-blue-600 mr-3" />
+          <span className="text-sm">
+            Consultation Fee: <span className="text-blue-700 font-bold">2 credits</span>
           </span>
         </div>
       </div>
 
-      <div className="space-y-2">
-        <Label htmlFor="description">
-          Describe your medical concern (optional)
+      <div className="space-y-3">
+        <Label htmlFor="description" className="text-sm font-semibold text-slate-900">
+          Medical Concern & Notes (Optional)
         </Label>
         <Textarea
           id="description"
-          placeholder="Please provide any details about your medical concern or what you'd like to discuss in the appointment..."
+          placeholder="Briefly describe your symptoms or what you'd like to discuss with the specialist..."
           value={description}
           onChange={(e) => setDescription(e.target.value)}
-          className="bg-background border-emerald-900/20 h-32"
+          className="bg-white border-slate-200 focus:border-blue-500 focus:ring-blue-500/10 h-32 rounded-xl text-sm leading-relaxed transition-all"
         />
-        <p className="text-sm text-muted-foreground">
-          This information will be shared with the doctor before your
-          appointment.
+        <p className="text-xs text-slate-400 font-medium italic">
+          * This information is encrypted and only shared with your assigned doctor.
         </p>
       </div>
 
-      <div className="flex justify-between pt-2">
+      <div className="flex flex-col sm:flex-row justify-between gap-4 pt-4 border-t border-slate-100">
         <Button
           type="button"
-          variant="outline"
+          variant="ghost"
           onClick={onBack}
           disabled={loading}
-          className="border-emerald-900/30"
+          className="text-slate-500 hover:text-slate-900 hover:bg-slate-100 h-12 rounded-xl px-6 font-medium transition-all"
         >
           <ArrowLeft className="mr-2 h-4 w-4" />
-          Change Time Slot
+          Back to Slots
         </Button>
         <Button
           type="submit"
           disabled={loading}
-          className="bg-emerald-600 hover:bg-emerald-700"
+          className="bg-blue-600 hover:bg-blue-700 text-white h-12 px-12 rounded-xl font-bold shadow-lg shadow-blue-600/10 transition-all active:scale-95"
         >
           {loading ? (
             <>
               <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              Booking...
+              Processing...
             </>
           ) : (
-            "Confirm Booking"
+            "Complete Booking"
           )}
         </Button>
       </div>

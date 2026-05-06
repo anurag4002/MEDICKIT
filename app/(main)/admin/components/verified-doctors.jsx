@@ -65,22 +65,22 @@ export function VerifiedDoctors({ doctors }) {
 
   return (
     <div>
-      <Card className="bg-muted/20 border-emerald-900/20">
-        <CardHeader>
+      <Card className="bg-white border-slate-200 shadow-sm">
+        <CardHeader className="border-b border-slate-50">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
-              <CardTitle className="text-xl font-bold text-white">
-                Manage Doctors
+              <CardTitle className="text-xl font-black text-slate-900 uppercase tracking-tight">
+                Medical Registry
               </CardTitle>
-              <CardDescription>
-                View and manage all verified doctors
+              <CardDescription className="font-medium text-slate-400">
+                Managing verified practitioners on the platform
               </CardDescription>
             </div>
             <div className="relative w-full md:w-64">
-              <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
               <Input
-                placeholder="Search doctors..."
-                className="pl-8 bg-background border-emerald-900/20"
+                placeholder="Search by name or specialty..."
+                className="pl-9 bg-slate-50 border-slate-200 text-sm font-medium focus:bg-white transition-all rounded-xl"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
@@ -88,47 +88,46 @@ export function VerifiedDoctors({ doctors }) {
           </div>
         </CardHeader>
 
-        <CardContent>
+        <CardContent className="pt-6">
           {filteredDoctors.length === 0 ? (
-            <div className="text-center py-8 text-muted-foreground">
+            <div className="text-center py-12 text-slate-400 font-bold uppercase tracking-widest text-xs">
               {searchTerm
-                ? "No doctors match your search criteria."
-                : "No verified doctors available."}
+                ? "No matching practitioners found."
+                : "Registry is currently empty."}
             </div>
           ) : (
-            <div className="space-y-4">
+            <div className="space-y-3">
               {filteredDoctors.map((doctor) => {
                 const isSuspended = doctor.verificationStatus === "REJECTED";
                 return (
                   <Card
                     key={doctor.id}
-                    className="bg-background border-emerald-900/20 hover:border-emerald-700/30 transition-all"
+                    className="bg-white border-slate-100 hover:border-blue-200 hover:shadow-md transition-all group"
                   >
                     <CardContent className="p-4">
                       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                        <div className="flex items-center gap-3">
-                          <div className="bg-muted/20 rounded-full p-2">
-                            <User className="h-5 w-5 text-emerald-400" />
+                        <div className="flex items-center gap-4">
+                          <div className="bg-slate-50 border border-slate-100 rounded-xl p-2.5 transition-colors group-hover:bg-blue-50 group-hover:border-blue-100">
+                            <User className="h-5 w-5 text-slate-400 group-hover:text-[#1a73e8]" />
                           </div>
                           <div>
-                            <h3 className="font-medium text-white">
+                            <h3 className="font-black text-slate-900 uppercase tracking-tight leading-tight">
                               {doctor.name}
                             </h3>
-                            <p className="text-sm text-muted-foreground">
-                              {doctor.specialty} • {doctor.experience} years
-                              experience
+                            <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mt-0.5">
+                              {doctor.specialty} • {doctor.experience}Y EXPERIENCE
                             </p>
-                            <p className="text-sm text-muted-foreground mt-1">
+                            <p className="text-[10px] font-bold text-slate-300 mt-1 uppercase tracking-widest">
                               {doctor.email}
                             </p>
                           </div>
                         </div>
-                        <div className="flex items-center gap-2 self-end md:self-auto">
+                        <div className="flex items-center gap-3">
                           {isSuspended ? (
                             <>
                               <Badge
                                 variant="outline"
-                                className="bg-red-900/20 border-red-900/30 text-red-400"
+                                className="bg-red-50 border-red-100 text-red-600 font-black text-[10px] px-2.5 py-0.5 uppercase tracking-widest"
                               >
                                 Suspended
                               </Badge>
@@ -139,7 +138,7 @@ export function VerifiedDoctors({ doctors }) {
                                   handleStatusChange(doctor, false)
                                 }
                                 disabled={loading}
-                                className="border-emerald-900/30 hover:bg-muted/80"
+                                className="border-slate-200 text-slate-600 font-bold text-xs hover:bg-[#1a73e8] hover:text-white hover:border-[#1a73e8] transition-all"
                               >
                                 {loading && targetDoctor?.id === doctor.id ? (
                                   <Loader2 className="h-4 w-4 mr-1 animate-spin" />
@@ -153,7 +152,7 @@ export function VerifiedDoctors({ doctors }) {
                             <>
                               <Badge
                                 variant="outline"
-                                className="bg-emerald-900/20 border-emerald-900/30 text-emerald-400"
+                                className="bg-blue-50 border-blue-100 text-[#1a73e8] font-black text-[10px] px-2.5 py-0.5 uppercase tracking-widest"
                               >
                                 Active
                               </Badge>
@@ -162,14 +161,14 @@ export function VerifiedDoctors({ doctors }) {
                                 size="sm"
                                 onClick={() => handleStatusChange(doctor, true)}
                                 disabled={loading}
-                                className="border-red-900/30 hover:bg-red-900/10 text-red-400"
+                                className="border-red-100 text-red-500 font-bold text-xs hover:bg-red-500 hover:text-white hover:border-red-500 transition-all"
                               >
                                 {loading && targetDoctor?.id === doctor.id ? (
                                   <Loader2 className="h-4 w-4 mr-1 animate-spin" />
                                 ) : (
                                   <Ban className="h-4 w-4 mr-1" />
                                 )}
-                                Suspend
+                                Suspend Account
                               </Button>
                             </>
                           )}
